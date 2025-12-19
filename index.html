@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>¡Una gran noticia! 💙 ✨</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Nunito', sans-serif;
+            background: radial-gradient(circle at center top, #303f9f, #000022);
+            overflow: hidden;
+            color: white;
+        }
+
+        h1, h2 { font-family: 'Fredoka One', cursive; letter-spacing: 1px; }
+
+        /* --- PANTALLA DE INTRODUCCIÓN --- */
+        .intro {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 34, 0.95);
+            backdrop-filter: blur(15px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 30;
+            text-align: center;
+            padding: 30px;
+            transition: all 0.8s ease-in-out;
+        }
+        .intro.fade-out { opacity: 0; pointer-events: none; transform: scale(1.1); }
+
+        /* --- TARJETA PRINCIPAL (Glassmorphism) --- */
+        .card-container { width: 90%; max-width: 450px; z-index: 10; }
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 40px 30px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+        .card.show { opacity: 1; transform: translateY(0); }
+
+        /* --- CONTEO --- */
+        #countdown {
+            font-size: 5.5rem;
+            font-family: 'Fredoka One', cursive;
+            color: #ffd700;
+            margin: 20px 0;
+            display: none; 
+        }
+        .pulse { animation: pulseAnim 1s infinite; }
+        @keyframes pulseAnim {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- BOTONES --- */
+        .btn {
+            padding: 18px 36px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(45deg, #2979ff, #651fff);
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(41, 121, 255, 0.4);
+            transition: all 0.3s;
+            display: none; 
+            margin: 20px auto 0;
+            font-family: 'Nunito', sans-serif;
+            outline: none;
+        }
+        .btn-intro { background: transparent; border: 2px solid white; display: inline-block; box-shadow: none; }
+        .btn:active { transform: scale(0.95); }
+
+        /* --- SECCIÓN REVELACIÓN --- */
+        .reveal-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 1s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.5s ease;
+            opacity: 0;
+        }
+        .reveal-container.open { max-height: 1000px; opacity: 1; margin-top: 20px; }
+
+        video { 
+            width: 100%; 
+            border-radius: 20px; 
+            border: 2px solid rgba(255,255,255,0.2); 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .final-message { font-size: 1.8rem; color: #ffd700; margin-top: 15px; margin-bottom: 5px; }
+        .names { font-size: 1.1rem; opacity: 0.8; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+
+<body>
+
+    <div class="intro" id="introScreen">
+        <h1>¡Hola familia! 👋</h1>
+        <p style="font-size: 1.2rem; margin-bottom: 30px;">Tenemos algo muy especial que contarles...</p>
+        <p style="font-size: 0.9rem; opacity: 0.7; margin-bottom: 20px;">(Sube el volumen 🔊)</p>
+        <button class="btn btn-intro" onclick="comenzarExperiencia()">Tocar para continuar ✨</button>
+    </div>
+
+    <div class="card-container">
+        <div class="card" id="mainCard">
+            <h1 id="mainTitle" style="color: #82b1ff;">¡Prepárate!</h1>
+            <p id="subText">La sorpresa aparece en...</p>
+            
+            <div id="countdown" class="pulse">10</div>
+
+            <button class="btn" id="btnReveal" onclick="revelarSorpresa()">¿Qué será? 💥</button>
+
+            <div class="reveal-container" id="revealContent">
+                <video id="video" playsinline>
+                    <source src="sorpresa.mp4" type="video/mp4">
+                    Tu navegador no soporta video.
+                </video>
+                <h2 class="final-message">👶 ¡Vamos a ser papás!</h2>
+                <p class="names"><strong>Kimberly y Pablo</strong> 💫</p>
+            </div>
+        </div>
+    </div>
+
+    <audio id="music" src="music.mp3" preload="auto" loop></audio>
+    <audio id="tada" src="Tada.mp3" preload="auto"></audio>
+
+
+    <script>
+        const introScreen = document.getElementById("introScreen");
+        const mainCard = document.getElementById("mainCard");
+        const countdownEl = document.getElementById("countdown");
+        const btnReveal = document.getElementById("btnReveal");
+        const revealContent = document.getElementById("revealContent");
+        const mainTitle = document.getElementById("mainTitle");
+        const subText = document.getElementById("subText");
+        const video = document.getElementById("video");
+        const music = document.getElementById("music");
+        const tada = document.getElementById("tada");
+
+        function comenzarExperiencia() {
+            introScreen.classList.add("fade-out");
+            
+            setTimeout(() => {
+                mainCard.classList.add("show");
+                
+                // RETRASO DE 0.5 SEGUNDOS PARA INICIAR EL CONTEO
+                setTimeout(() => {
+                    countdownEl.style.display = "block";
+                    iniciarConteo();
+                }, 500); 
+
+            }, 500);
+
+            music.volume = 0.3;
+            music.play().catch(e => console.log("Audio play prevent", e));
+        }
+
+        function iniciarConteo() {
+            let tiempo = 10; // AJUSTADO A 10 SEGUNDOS
+            const intervalo = setInterval(() => {
+                tiempo--;
+                
+                if (tiempo > 0) {
+                    countdownEl.innerText = tiempo;
+                } else {
+                    clearInterval(intervalo);
+                    countdownEl.style.display = "none";
+                    mainTitle.innerText = "¡Llegó el momento!";
+                    subText.innerText = "Toca el botón mágico";
+                    
+                    btnReveal.style.display = "block";
+                    btnReveal.style.animation = "fadeIn 0.6s ease-out";
+                }
+            }, 1000);
+        }
+
+        function revelarSorpresa() {
+            btnReveal.style.display = "none";
+            mainTitle.style.display = "none";
+            subText.style.display = "none";
+            
+            revealContent.classList.add("open");
+
+            music.pause();
+            tada.volume = 1.0;
+            tada.play().catch(e => console.log(e));
+
+            if (navigator.vibrate) {
+                navigator.vibrate([300, 150, 500]);
+            }
+
+            video.play();
+            lanzarConfetiDuradero();
+        }
+
+        function lanzarConfetiDuradero() {
+            var duration = 7000; // Un poquito más de confeti por ser 10 seg de espera
+            var end = Date.now() + duration;
+            const colores = ['#82b1ff', '#ffd700', '#ffffff', '#2979ff'];
+
+            (function frame() {
+                confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: colores });
+                confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: colores });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+    </script>
+</body>
+</html>
